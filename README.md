@@ -24,7 +24,7 @@ Lors d'une rééducation à domicile ou en suivi, il est souvent difficile de sa
 * `backend/` : serveur **FastAPI** et moteur d'analyse posturale (`pose_analyzer.py`, `main.py`).
 * `ml/` : scripts de traitement et d'entraînement liés à la classification des gestes.
 * `models/` : poids de modèles et paramètres associés.
-* `static/` : interface front-end légère pour interagir avec l'application.
+* `static/` : interface front-end légère pour interagir avec l'application.(HTML / JS)
 * `requirements.txt` : liste des bibliothèques nécessaires pour reproduire l'environnement.
 
 ## Interface web
@@ -41,7 +41,6 @@ venv\Scripts\activate
 pip install -r requirements.txt
 python -m uvicorn backend.main:app --reload
 
-<img width="1587" height="931" alt="image" src="https://github.com/user-attachments/assets/2ca5c4df-65cb-4372-94fb-e63c9787bb2e" />
-<img width="1563" height="903" alt="image" src="https://github.com/user-attachments/assets/898ff620-32de-43d9-984a-2cf1c964104c" />
+
 
 
