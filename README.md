@@ -36,3 +36,8 @@ python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
 python -m uvicorn backend.main:app --reload
+
+<img width="1587" height="931" alt="image" src="https://github.com/user-attachments/assets/2ca5c4df-65cb-4372-94fb-e63c9787bb2e" />
+<img width="1563" height="903" alt="image" src="https://github.com/user-attachments/assets/898ff620-32de-43d9-984a-2cf1c964104c" />
+
+
