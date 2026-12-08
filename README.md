@@ -26,6 +26,9 @@ Lors d'une rééducation à domicile ou en suivi, il est souvent difficile de sa
 * `models/` : poids de modèles et paramètres associés.
 * `static/` : interface front-end légère pour interagir avec l'application.
 * `requirements.txt` : liste des bibliothèques nécessaires pour reproduire l'environnement.
+
+## Interface web
+<img width="1587" height="931" alt="image" src="https://github.com/user-attachments/assets/2ca5c4df-65cb-4372-94fb-e63c9787bb2e" />
 <img width="1563" height="903" alt="image" src="https://github.com/user-attachments/assets/50322fc6-0cb0-44ea-a2b3-8b4edcffb1f2" />
 
 ## Démarrage rapide
