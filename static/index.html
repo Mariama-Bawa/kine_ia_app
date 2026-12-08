@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinéIA — Suivi & Rééducation Assistée</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --accent: #0284c7;
+      --text: #1e293b;
+      --muted: #64748b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; font-size: 1.25rem; color: var(--primary); }
+    .brand span { background: #ccfbf1; color: var(--primary); padding: 0.35rem 0.65rem; border-radius: 8px; font-size: 0.9rem; }
+
+    nav { display: flex; gap: 0.5rem; }
+    nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+    nav button.active { background: #f0fdfa; color: var(--primary); border-color: #99f6e4; }
+
+    main { max-width: 1120px; margin: 2rem auto; padding: 0 1.5rem; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    h1 { font-size: 1.65rem; margin-bottom: 0.4rem; }
+    .subtitle { color: var(--muted); margin-bottom: 1.75rem; }
+
+    .exercise-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .exo-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .exo-card:hover { transform: translateY(-2px); border-color: #5eead4; }
+    .exo-card.selected { border-color: var(--primary); background: #f0fdfa; }
+
+    .exo-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+
+    .exo-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .exo-card p { font-size: 0.92rem; color: var(--muted); line-height: 1.5; }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) { .studio-grid { grid-template-columns: 1fr; } }
+
+    .video-box {
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    video, #annotatedFeed { width: 100%; height: 100%; object-fit: cover; }
+
+    .placeholder-cam { color: #94a3b8; text-align: center; padding: 2rem; }
+
+    .live-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(15, 23, 42, 0.75);
+      color: #fff;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
+
+    .control-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .feedback-box {
+      margin: 1.25rem 0;
+      padding: 1rem;
+      border-radius: 10px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.65rem;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .report-card {
+      margin-top: 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+      display: none;
+    }
+
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .score-pill {
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding: 0.5rem 1.1rem;
+      border-radius: 12px;
+    }
+
+    .status-good { background: #dcfce7; color: var(--success); }
+    .status-improve { background: #fef3c7; color: var(--warning); }
+
+    .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 700px) { .report-grid { grid-template-columns: 1fr; } }
+
+    .report-block { background: #f8fafc; padding: 1.15rem; border-radius: 12px; }
+    .report-block h4 { margin-bottom: 0.65rem; color: var(--text); }
+    .report-block ul { padding-left: 1.2rem; color: var(--text); line-height: 1.65; }
+
+    .next-steps-box {
+      margin-top: 1.15rem;
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+    }
+    .next-steps-box h4 { color: var(--primary); margin-bottom: 0.4rem; }
+    .next-steps-box p { color: var(--text); line-height: 1.55; }
+
+    .history-list { display: flex; flex-direction: column; gap: 1rem; }
+    .history-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .history-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .history-title { font-weight: 700; font-size: 1.08rem; margin-bottom: 0.4rem; }
+    .history-detail { font-size: 0.92rem; color: var(--text); line-height: 1.5; margin-top: 0.25rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">KinéIA <span>Vision & TensorFlow</span></div>
+  <nav>
+    <button id="tabSession" class="active" onclick="switchTab('session')">Séance d'exercice</button>
+    <button id="tabHistory" onclick="switchTab('history')">Historique des bilans</button>
+  </nav>
+</header>
+
+<main>
+  <section id="sessionSection" class="section active">
+    <h1>Choisissez votre exercice de rééducation</h1>
+    <p class="subtitle">Sélectionnez un mouvement (aligné sur KIMORE ex1, ex2 et ex3), lisez la consigne puis démarrez la caméra.</p>
+
+    <div class="exercise-grid">
+      <div class="exo-card selected" data-id="arm_elevation" data-name="Élévation des bras (ex1)" onclick="selectExercise(this)">
+        <span class="exo-tag">KIMORE ex1 • Épaules & Bras</span>
+        <h3>1. Élévation des bras</h3>
+        <p><strong>Comment faire :</strong> Placez-vous face à la caméra, buste droit, et levez lentement les deux bras jusqu'à hauteur d'épaule (~80–90°) sans hausser les épaules ni incliner le tronc.</p>
+      </div>
+
+      <div class="exo-card" data-id="lateral_tilt" data-name="Inclinaison latérale du tronc bras tendus (ex2)" onclick="selectExercise(this)">
+        <span class="exo-tag">KIMORE ex2 • Tronc & Bras tendus</span>
+        <h3>2. Inclinaison latérale bras tendus</h3>
+        <p><strong>Comment faire :</strong> Gardez les bras tendus et le bassin stable face caméra, puis inclinez doucement le buste sur le côté (gauche puis droite) sans pencher vers l'avant ni plier les coudes.</p>
+      </div>
+
+      <div class="exo-card" data-id="trunk_rotation" data-name="Rotation du tronc (ex3)" onclick="selectExercise(this)">
+        <span class="exo-tag">KIMORE ex3 • Mobilité du buste</span>
+        <h3>3. Rotation du tronc</h3>
+        <p><strong>Comment faire :</strong> Gardez le bassin orienté vers l'avant et les épaules à niveau, puis tournez progressivement le buste vers la gauche puis vers la droite de manière fluide et contrôlée.</p>
+      </div>
+    </div>
+
+    <div class="studio-grid">
+      <div class="video-box">
+        <div id="camPlaceholder" class="placeholder-cam">
+          <p>La caméra s'activera lorsque vous cliquerez sur <strong>Commencer l'exercice</strong>.</p>
+        </div>
+        <video id="webcam" autoplay playsinline muted style="display:none;"></video>
+        <img id="annotatedFeed" style="display:none;" alt="Flux analysé" />
+        <canvas id="captureCanvas" style="display:none;"></canvas>
+        <div id="liveBadge" class="live-badge" style="display:none;">
+          <span class="dot"></span> Analyse en cours • <span id="timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <h3 id="selectedExoTitle">Élévation des bras (ex1)</h3>
+        <div class="stat-row">
+          <span>Statut caméra</span>
+          <strong id="camStatus">En attente</strong>
+        </div>
+        <div class="stat-row">
+          <span>Score instantané</span>
+          <strong id="liveScore">-- / 100</strong>
+        </div>
+        <div class="stat-row">
+          <span>Images analysées</span>
+          <strong id="frameCount">0</strong>
+        </div>
+
+        <div class="feedback-box" id="liveFeedback">
+          Conseil : Placez votre buste, vos bras et vos hanches bien visibles dans le cadre avant de démarrer.
+        </div>
+
+        <button id="btnStart" class="btn btn-primary" onclick="startSession()">Commencer l'exercice</button>
+        <button id="btnStop" class="btn btn-danger" onclick="stopSession()" disabled>Terminer et générer le bilan</button>
+      </div>
+    </div>
+
+    <div id="reportCard" class="report-card">
+      <div class="report-header">
+        <div>
+          <span class="exo-tag" id="reportDate">Bilan de séance</span>
+          <h2 id="reportTitle">Résultat de la séance</h2>
+        </div>
+        <div id="reportBadge" class="score-pill status-good">85 / 100 • Bien exécuté</div>
+      </div>
+
+      <div class="report-grid">
+        <div class="report-block">
+          <h4>Pourquoi ça a marché (points validés)</h4>
+          <ul id="reportPositives"></ul>
+        </div>
+        <div class="report-block">
+          <h4>Pourquoi ce n'est pas optimal / ce qui a bloqué</h4>
+          <ul id="reportReasons"></ul>
+        </div>
+      </div>
+
+      <div class="next-steps-box">
+        <h4>Ce qu'il faut faire de plus pour la suite</h4>
+        <p id="reportRecommendations"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="historySection" class="section">
+    <h1>Historique de vos séances</h1>
+    <p class="subtitle">Retrouvez vos scores, les raisons observées lors de chaque passage et ce qu'il faut faire de plus.</p>
+    <div id="historyList" class="history-list"></div>
+  </section>
+</main>
+
+<script>
+  let selectedExo = { id: "arm_elevation", name: "Élévation des bras (ex1)" };
+  let stream = null;
+  let analysisInterval = null;
+  let timerInterval = null;
+  let secondsElapsed = 0;
+  let scores = [];
+  let positiveCounter = new Map();
+  let reasonCounter = new Map();
+  let undetectedFrames = 0;
+
+  function incrementMap(map, key) {
+    if (!key) return;
+    map.set(key, (map.get(key) || 0) + 1);
+  }
+
+  function topEntries(map, limit = 4) {
+    return [...map.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, limit)
+      .map(([text, count]) => `${text} (${count}x)`);
+  }
+
+  function switchTab(tab) {
+    document.getElementById("sessionSection").classList.toggle("active", tab === "session");
+    document.getElementById("historySection").classList.toggle("active", tab === "history");
+    document.getElementById("tabSession").classList.toggle("active", tab === "session");
+    document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+    if (tab === "history") loadHistory();
+  }
+
+  function selectExercise(card) {
+    if (analysisInterval) return;
+    document.querySelectorAll(".exo-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    selectedExo = { id: card.dataset.id, name: card.dataset.name };
+    document.getElementById("selectedExoTitle").textContent = selectedExo.name;
+    document.getElementById("reportCard").style.display = "none";
+  }
+
+  async function startSession() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 }, audio: false });
+      const video = document.getElementById("webcam");
+      video.srcObject = stream;
+      video.style.display = "block";
+      document.getElementById("camPlaceholder").style.display = "none";
+      document.getElementById("annotatedFeed").style.display = "none";
+      document.getElementById("liveBadge").style.display = "flex";
+      document.getElementById("reportCard").style.display = "none";
+
+      secondsElapsed = 0;
+      scores = [];
+      positiveCounter = new Map();
+      reasonCounter = new Map();
+      undetectedFrames = 0;
+
+      document.getElementById("frameCount").textContent = "0";
+      document.getElementById("camStatus").textContent = "Actif";
+      document.getElementById("btnStart").disabled = true;
+      document.getElementById("btnStop").disabled = false;
+
+      timerInterval = setInterval(() => {
+        secondsElapsed++;
+        const mins = String(Math.floor(secondsElapsed / 60)).padStart(2, "0");
+        const secs = String(secondsElapsed % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      analysisInterval = setInterval(captureAndAnalyze, 450);
+    } catch (err) {
+      alert("Impossible d'accéder à la caméra. Vérifiez les autorisations de votre navigateur.");
+    }
+  }
+
+  async function captureAndAnalyze() {
+    const video = document.getElementById("webcam");
+    const canvas = document.getElementById("captureCanvas");
+    if (!video.videoWidth) return;
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.7);
+
+    try {
+      const res = await fetch("/api/analyze-frame", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: dataUrl, exercise_id: selectedExo.id })
+      });
+      if (!res.ok) throw new Error("Erreur serveur");
+      const data = await res.json();
+
+      if (data.annotated_image) {
+        const img = document.getElementById("annotatedFeed");
+        img.src = data.annotated_image;
+        img.style.display = "block";
+        video.style.display = "none";
+      }
+
+      const m = data.metrics || {};
+      document.getElementById("liveFeedback").textContent = m.feedback || "Analyse en cours...";
+
+      if (!m.detected) {
+        undetectedFrames++;
+        (m.reasons || []).forEach(r => incrementMap(reasonCounter, r));
+        return;
+      }
+
+      scores.push(m.score);
+      document.getElementById("liveScore").textContent = `${m.score} / 100`;
+      document.getElementById("frameCount").textContent = scores.length;
+
+      (m.positives || []).forEach(p => incrementMap(positiveCounter, p));
+      (m.reasons || []).forEach(r => incrementMap(reasonCounter, r));
+    } catch (err) {
+      document.getElementById("liveFeedback").textContent = "Connexion au backend interrompue : vérifiez que uvicorn tourne.";
+    }
+  }
+
+  function buildNextSteps(isGood, reasonsList, exoId) {
+    const joinedReasons = reasonsList.join(" ").toLowerCase();
+    const actions = [];
+
+    if (undetectedFrames > 0) {
+      actions.push("Reculez légèrement la caméra afin que votre buste, vos bras et vos hanches restent bien visibles.");
+    }
+    if (joinedReasons.includes("élévation") || joinedReasons.includes("amplitude")) {
+      actions.push("Montez les bras un peu plus haut jusqu'à hauteur d'épaule (~80–90°) en marquant une courte pause en haut.");
+    }
+    if (joinedReasons.includes("pliés") || joinedReasons.includes("tendus")) {
+      actions.push("Gardez les bras tendus sans plier les coudes pendant l'inclinaison latérale.");
+    }
+    if (joinedReasons.includes("inclinaison") || joinedReasons.includes("rotation") || joinedReasons.includes("épaules") || joinedReasons.includes("tronc")) {
+      actions.push("Exécutez le mouvement lentement et de façon contrôlée en respectant l'axe demandé (latéral pour ex2, rotation pour ex3).");
+    }
+    if (joinedReasons.includes("confiance") || joinedReasons.includes("visibilité")) {
+      actions.push("Améliorez l'éclairage et évitez un arrière-plan trop chargé pour faciliter le suivi du squelette.");
+    }
+
+    if (actions.length === 0) {
+      if (isGood) {
+        actions.push("Très bonne exécution : ajoutez 1 ou 2 séries supplémentaires tout en gardant la même précision.");
+      } else {
+        actions.push("Refaites une courte série en ralentissant le geste et en vérifiant votre posture devant la caméra.");
+      }
+    }
+
+    return actions.join(" ");
+  }
+
+  async function stopSession() {
+    clearInterval(analysisInterval);
+    clearInterval(timerInterval);
+    analysisInterval = null;
+
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+
+    document.getElementById("webcam").style.display = "none";
+    document.getElementById("annotatedFeed").style.display = "none";
+    document.getElementById("camPlaceholder").style.display = "block";
+    document.getElementById("liveBadge").style.display = "none";
+    document.getElementById("camStatus").textContent = "Terminé";
+    document.getElementById("btnStart").disabled = false;
+    document.getElementById("btnStop").disabled = true;
+
+    const avgScore = scores.length
+      ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 10) / 10
+      : 0;
+
+    const positivesTop = topEntries(positiveCounter, 4);
+    const reasonsTop = topEntries(reasonCounter, 4);
+
+    if (undetectedFrames > 0) {
+      reasonsTop.unshift(`Squelette non détecté sur ${undetectedFrames} image(s)`);
+    }
+
+    const isGood = scores.length > 0 && avgScore >= 75 && reasonsTop.length === 0;
+    const statusText = scores.length === 0
+      ? "Aucune posture analysée"
+      : (isGood ? "Bien exécuté" : "À améliorer");
+
+    if (positivesTop.length === 0) {
+      positivesTop.push(scores.length === 0
+        ? "Aucune image valide n'a pu être exploitée pendant cette séance."
+        : "Mouvement initié et suivi par la détection de posture.");
+    }
+
+    if (reasonsTop.length === 0) {
+      reasonsTop.push("Aucune anomalie angulaire ou compensation notable détectée sur la séance.");
+    }
+
+    const recommendationsText = buildNextSteps(isGood, reasonsTop, selectedExo.id);
+
+    const reportCard = document.getElementById("reportCard");
+    const badge = document.getElementById("reportBadge");
+    document.getElementById("reportTitle").textContent = `Bilan : ${selectedExo.name}`;
+    document.getElementById("reportDate").textContent = `Durée : ${secondsElapsed}s • ${new Date().toLocaleString("fr-FR")}`;
+    badge.textContent = `${avgScore} / 100 • ${statusText}`;
+    badge.className = `score-pill ${isGood ? "status-good" : "status-improve"}`;
+
+    document.getElementById("reportPositives").innerHTML = positivesTop.map(p => `<li>${p}</li>`).join("");
+    document.getElementById("reportReasons").innerHTML = reasonsTop.map(r => `<li>${r}</li>`).join("");
+    document.getElementById("reportRecommendations").textContent = recommendationsText;
+    reportCard.style.display = "block";
+
+    const sessionRecord = {
+      exercise_id: selectedExo.id,
+      exercise_name: selectedExo.name,
+      duration_sec: secondsElapsed,
+      score: avgScore,
+      status: statusText,
+      positives: positivesTop.join(" | "),
+      reasons: reasonsTop.join(" | "),
+      recommendations: recommendationsText
+    };
+
+    try {
+      await fetch("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sessionRecord)
+      });
+    } catch (err) {
+      console.error("Erreur sauvegarde historique:", err);
+    }
+  }
+
+  async function loadHistory() {
+    const container = document.getElementById("historyList");
+    try {
+      const res = await fetch("/api/sessions");
+      const sessions = res.ok ? await res.json() : [];
+
+      if (sessions.length === 0) {
+        container.innerHTML = `<p style="color: var(--muted);">Aucune séance enregistrée pour le moment. Lancez un exercice pour créer votre premier bilan.</p>`;
+        return;
+      }
+
+      container.innerHTML = sessions.map(s => {
+        const isGood = s.score >= 75 && (!s.reasons || s.reasons.includes("Aucune anomalie"));
+        return `
+          <div class="history-item">
+            <div style="flex: 1; min-width: 260px;">
+              <div class="history-meta">${s.date} • Durée : ${s.duration_sec}s</div>
+              <div class="history-title">${s.exercise_name}</div>
+              <div class="history-detail"><strong>Ce qui a marché :</strong> ${s.positives}</div>
+              <div class="history-detail"><strong>Raisons / écarts :</strong> ${s.reasons}</div>
+              <div class="history-detail"><strong>À faire de plus :</strong> ${s.recommendations}</div>
+            </div>
+            <div class="score-pill ${isGood ? "status-good" : "status-improve"}">
+              ${s.score} / 100 • ${s.status}
+            </div>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      container.innerHTML = `<p style="color: var(--danger);">Impossible de charger l'historique depuis le serveur.</p>`;
+    }
+  }
+</script>
+
+</body>
+</html>
